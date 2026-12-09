@@ -1,5 +1,5 @@
 export const getAvatarSrc = (src: string | null | undefined): string => {
-    if (!src) return "/assets/avatar.jpeg";
+    if (!src) return "/assets/profil.jpeg";
 
     if (src.startsWith("http://")) {
         return src.replace("http://", "https://");

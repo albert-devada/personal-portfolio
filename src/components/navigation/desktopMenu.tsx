@@ -29,14 +29,15 @@ export const DesktopMenu = ({ pathname, profile: propProfile }: NavigationMenuPr
                 [@media(max-height:740px)]:mask-[linear-gradient(to_bottom,black_85%,transparent_100%)]`}>
                 <div className="mb-6 px-1 flex flex-col items-center text-center mt-2">
                     <div className="relative">
-                        <Avatar className={`w-32 h-32 mb-4 shadow-md transition-transform duration-300`}>
+                        <Avatar className={`w-36 h-36 mb-4 shadow-md transition-transform duration-300`}>
                             <Image 
                                 priority 
-                                height={200} 
-                                width={200} 
+                                height={240} 
+                                width={240} 
                                 alt={(profile.display_name || AUTHOR_PROFILE_DATA.display_name).toLowerCase().replace(/\s+/g, '')}
                                 src={displayAvatar}
                                 draggable="false"
+                                className="object-cover w-full h-full"
                             />
                         </Avatar>
                     </div>

@@ -281,15 +281,15 @@ export function BlogArticle({ article, profile }: ViewPagesProps) {
                         <div className="flex items-center gap-3.5 min-w-0">
                             <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-primary/30 bg-muted shrink-0 shadow-xs">
                                 <Image 
-                                    src={getLogoSrc(authorAvatar, "/assets/avatar.jpeg")} 
+                                    src={getLogoSrc(authorAvatar, "/assets/profil.jpeg")} 
                                     alt={authorName} 
                                     fill 
                                     sizes="(max-width: 640px) 48px, 56px" 
                                     className="object-cover"
                                     onError={(e) => {
                                         const target = e.currentTarget;
-                                        target.srcset = "/assets/avatar.jpeg";
-                                        target.src = "/assets/avatar.jpeg";
+                                        target.srcset = "/assets/profil.jpeg";
+                                        target.src = "/assets/profil.jpeg";
                                     }}
                                 />
                             </div>

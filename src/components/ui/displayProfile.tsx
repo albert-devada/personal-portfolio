@@ -23,11 +23,11 @@ export function DisplayProfile({ avatars, name, username, className }: ProfileAv
                 className="w-full">
                 <div className="flex flex-row items-center justify-center w-full gap-6">
                     <div className="relative shrink-0">
-                        <Avatar className="w-25 h-25 sm:w-30 sm:h-30 shadow-md transition-transform duration-300">
+                        <Avatar className="w-28 h-28 sm:w-34 sm:h-34 shadow-md transition-transform duration-300">
                             <Image 
                                 priority
-                                height={200} 
-                                width={200} 
+                                height={240} 
+                                width={240} 
                                 alt={name?.toLowerCase().replace(/\s+/g, '') || "avatars"}
                                 src={displayAvatar}
                                 draggable="false" 

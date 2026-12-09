@@ -12,7 +12,7 @@ export const AUTHOR_PROFILE_DATA = {
     location: AuthorData.location,
     activity: AuthorData.activity,
     status_work: AuthorData.status_work,
-    photo_url: "/assets/avatar.jpeg",
+    photo_url: "/assets/profil.jpeg",
 };
 
 export const MEDIA_SOCIALS_PROFILE  = [
