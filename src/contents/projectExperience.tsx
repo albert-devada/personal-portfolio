@@ -25,7 +25,7 @@ export function ProjectExperience({ experiences: propExperiences, isFullPage = f
     const displayedExperiences = isFullPage ? experiences : experiences.slice(0, 3);
 
     return (
-        <div className={`overflow-hidden ${isFullPage ? "" : "mt-10 md:mt-15"}`}>
+        <div className={`overflow-hidden ${isFullPage ? "mt-10 md:mt-5" : "mt-10 md:mt-15"}`}>
             <div className="flex min-h-0 flex-col gap-y-8 w-full">
                 <div className="flex flex-col gap-y-4 items-center justify-center">
                     {!isFullPage && (

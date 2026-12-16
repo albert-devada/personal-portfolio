@@ -1,3 +1,4 @@
+export * from "./countFollowers";
 export * from "./locationVisitor";
 export * from "./validateSession";
 export * from "./validateTurnstile";

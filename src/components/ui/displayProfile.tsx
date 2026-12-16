@@ -47,3 +47,38 @@ export function DisplayProfile({ avatars, name, username, className }: ProfileAv
         </div>
     );
 }
+
+export function DisplayBio({ avatars, name, className }: Omit<ProfileAvatarsProps, "username">) {
+    const displayAvatar = getAvatarSrc(avatars);
+
+    return (
+        <div className={cn("w-full", className)}>
+            <BlurFade
+                delay={0.35}
+                offset={15}
+                duration={1.0}
+                direction="down"
+                className="w-full">
+                <div className="flex flex-col items-center justify-center text-center w-full gap-4">
+                    <div className="relative shrink-0">
+                        <Avatar className="w-28 h-28 sm:w-34 sm:h-34 shadow-md transition-transform duration-300">
+                            <Image 
+                                priority
+                                height={240} 
+                                width={240} 
+                                alt={name?.toLowerCase().replace(/\s+/g, '') || "avatars"}
+                                src={displayAvatar}
+                                draggable="false" 
+                                className="object-cover w-full h-full rounded-full"
+                            />
+                        </Avatar>
+                    </div>
+                    <div className="flex items-center justify-center gap-1.5">
+                        <Typography.H4 className="text-[22px] font-bold text-black dark:text-white tracking-tight font-sans">{name}</Typography.H4>
+                        <VerifiedIcon size={24} className="text-blue-400" />
+                    </div>
+                </div>
+            </BlurFade>
+        </div>
+    );
+}

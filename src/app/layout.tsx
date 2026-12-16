@@ -1,10 +1,9 @@
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AnimatedBackground, ThemeProvider, ThemeBasics } from "@/theme";
+import { ToasterProvider } from "@/components/ui";
 import { viewport, defaultMetadata as metadata, defaultJsonLdData as jsonLdData } from "@/common/config";
 import { Inter, Geist_Mono } from "next/font/google";
-import { MainHeader } from "@/components/navigation";
-import { LoadingScreen, ScrollProgress, ToasterProvider } from "@/components/ui";
 import { LanguageProvider } from "@/language";
 import { cn } from "@/utils";
 import "./globals.css";
@@ -31,12 +30,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <SpeedInsights />
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
                     <AnimatedBackground />
-                    <LoadingScreen />
-                    <ScrollProgress />
                     <ToasterProvider />
                     <LanguageProvider>
                         <ThemeBasics>
-                            <MainHeader />
                             {children}
                         </ThemeBasics>
                     </LanguageProvider>

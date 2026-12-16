@@ -1,4 +1,5 @@
 import type { PersonalProfile } from "./navigation";
+import { LucideIcon } from "lucide-react";
 
 export interface PortfolioSessionPayload {
     refresh_token: string;
@@ -35,9 +36,23 @@ export interface Author {
     status_work: boolean;
     url: string;
     instagram: string;
+    tiktok: string;
+    youtube: string;
     github: string;
     linkedin: string;
     hackerone?: string;
+}
+
+export interface BioLinkItem {
+    id: string;
+    title: {
+        en: string;
+        id: string;
+    };
+    href: string;
+    icon: LucideIcon;
+    badge: string | null;
+    featured: boolean;
 }
 
 export interface PlayListItems {

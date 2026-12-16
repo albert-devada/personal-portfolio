@@ -153,6 +153,7 @@ export const defaultJsonLdData = {
                 jobTitle: AuthorData.jobTitle,
                 url: Config.WebUrl,
                 sameAs: [
+                    Config.BioUrl,
                     AuthorData.github,
                     AuthorData.linkedin,
                     AuthorData.instagram,

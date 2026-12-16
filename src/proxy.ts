@@ -11,11 +11,13 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     const pathname = request.nextUrl.pathname;
     const webUrl = new URL(Config.WebUrl);
     const apiUrl = new URL(Config.ApiUrl);
+    const bioUrl = new URL(Config.BioUrl);
     const baseHostname = webUrl.hostname.replace(/^www\./, "");
     const apiHost = apiUrl.host;
     const apiHostname = apiUrl.hostname;
+    const bioHost = bioUrl.host;
+    const bioHostname = bioUrl.hostname;
     const wwwHost = `www.${baseHostname}`;
-    const wwwOrigin = `${webUrl.protocol}//${wwwHost}`;
 
     if (isProd && proto && proto === "http") {
         const secureUrl = new URL(request.url);
@@ -23,11 +25,28 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
         return NextResponse.redirect(secureUrl, 308);
     }
 
+    const isBioSubdomain =
+        host === bioHost ||
+        host === bioHostname ||
+        host.startsWith("bio.localhost") ||
+        (bioHostname !== baseHostname && host.startsWith("bio."));
     const isApiSubdomain =
         host === apiHost ||
         host === apiHostname ||
         host.startsWith("api.localhost") ||
         (apiHostname !== baseHostname && host.startsWith("api."));
+
+    if (isBioSubdomain && pathname.startsWith("/profile")) {
+        const cleanPath = pathname.replace(/^\/profile/, "") || "/";
+        const redirectUrl = new URL(cleanPath, request.url);
+        return NextResponse.redirect(redirectUrl, 308);
+    }
+
+    if (isProd && (host === Config.BaseDomain || host === wwwHost || host === baseHostname) && (pathname === "/profile" || pathname.startsWith("/profile/"))) {
+        const cleanPath = pathname.replace(/^\/profile/, "") || "/";
+        const redirectUrl = new URL(cleanPath, Config.BioUrl);
+        return NextResponse.redirect(redirectUrl, 308);
+    }
 
     if (isApiSubdomain && pathname.startsWith("/api")) {
         const cleanPath = pathname.replace(/^\/api/, "") || "/";
@@ -43,8 +62,20 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
     const isApiRoute = isApiSubdomain || pathname.startsWith("/api");
     const requestOrigin = request.headers.get("origin") || "";
-    const allowedOrigins = [Config.WebUrl, wwwOrigin, Config.ApiUrl, "http://localhost:3000"];
-    const corsOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : Config.WebUrl;
+
+    const isAllowedSubdomainOrigin = (() => {
+        if (!requestOrigin) return false;
+        try {
+            const originUrl = new URL(requestOrigin);
+            const originHost = originUrl.hostname;
+            if (isProd) return (originUrl.protocol === "https:" && (originHost === baseHostname || originHost.endsWith(`.${baseHostname}`)));
+            return originHost === "localhost" || originHost.endsWith(".localhost");
+        } catch {
+            return false;
+        }
+    })();
+
+    const corsOrigin = isAllowedSubdomainOrigin ? requestOrigin : Config.WebUrl;
 
     if (isApiRoute && request.method === "OPTIONS") {
         return new NextResponse(null, {
@@ -79,15 +110,19 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
                         "X-RateLimit-Remaining": "0",
                         "X-RateLimit-Reset": String(rateLimitResult.reset),
                         "Access-Control-Allow-Origin": corsOrigin,
+                        "Access-Control-Allow-Credentials": "true",
                     },
                 }
             );
         }
     }
-    
+
     let response: NextResponse;
     if (isApiSubdomain) {
-        const rewriteUrl = new URL(`/api${pathname.startsWith("/") ? "" : "/"}${pathname}`, request.url);
+        const rewriteUrl = new URL(`/api${pathname === "/" ? "" : pathname}`, request.url);
+        response = NextResponse.rewrite(rewriteUrl);
+    } else if (isBioSubdomain && pathname !== "/robots.txt" && pathname !== "/sitemap.xml") {
+        const rewriteUrl = new URL(`/profile${pathname === "/" ? "" : pathname}`, request.url);
         response = NextResponse.rewrite(rewriteUrl);
     } else {
         response = NextResponse.next();
@@ -115,17 +150,17 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
                 userId = decodedData.refresh_token;
             }
         } catch {
-
+            //
         }
     }
 
     const nowInSeconds = Math.floor(Date.now() / 1000);
-    const expiresAt = nowInSeconds + (60 * 30); 
+    const expiresAt = nowInSeconds + 60 * 30;
 
     const simpleSessionPayload: PortfolioSessionPayload = {
         refresh_token: userId,
         expires_at: expiresAt,
-        is_anonymous: true
+        is_anonymous: true,
     };
 
     let encryptedSessionValue = "";
@@ -137,7 +172,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
         encryptedSessionValue = Buffer.from(JSON.stringify(simpleSessionPayload)).toString("base64url");
     }
 
-    const cookieDomain = isProd && !baseHostname.includes("localhost") ? `.${baseHostname}` : undefined;
+    const cookieDomain = !baseHostname.includes("localhost") ? `.${baseHostname}` : host.includes(".localhost") ? ".localhost" : undefined;
 
     response.cookies.set("portfolio_session", encryptedSessionValue, {
         httpOnly: true,
@@ -148,6 +183,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     });
 
     const supabaseUrl = Config.Supabase.Url || "https://*.supabase.co";
+    const connectHostWildcard = !baseHostname.includes("localhost") ? `https://*.${baseHostname}` : "http://*.localhost:3000 http://localhost:3000";
     const scriptPolicy = `script-src 'self' 'unsafe-inline' https://*.cloudflare.com https://challenges.cloudflare.com https://static.cloudflareinsights.com https://*.cloudflareinsights.com${isProd ? "" : " 'unsafe-eval'"};`;
     const devConnectPolicy = isProd ? "" : " ws: wss:";
 
@@ -155,17 +191,16 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
         "Content-Security-Policy",
         `default-src 'self'; ` +
             scriptPolicy +
-            `connect-src 'self' ${Config.WebUrl} ${Config.ApiUrl} https://*.${baseHostname} ${supabaseUrl} https://*.supabase.co https://*.cloudflare.com https://challenges.cloudflare.com https://static.cloudflareinsights.com https://*.cloudflareinsights.com${devConnectPolicy}; ` + 
+            `connect-src 'self' ${Config.WebUrl} ${Config.BioUrl} ${Config.ApiUrl} ${connectHostWildcard} ${supabaseUrl} https://*.supabase.co https://*.cloudflare.com https://challenges.cloudflare.com https://static.cloudflareinsights.com https://*.cloudflareinsights.com${devConnectPolicy}; ` +
             `style-src 'self' 'unsafe-inline'; ` +
-            `img-src * data: blob:; ` + 
+            `img-src * data: blob:; ` +
             `font-src 'self' data: https://fonts.gstatic.com; ` +
-            `frame-src 'self' https://*.cloudflare.com https://challenges.cloudflare.com;`,
+            `frame-src 'self' https://*.cloudflare.com https://challenges.cloudflare.com;`
     );
 
     response.headers.set("X-Frame-Options", "DENY");
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-
     return response;
 }
 

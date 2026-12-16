@@ -14,7 +14,7 @@
 
 # 📝 Portfolio Overview
 
-**Portfolio Version 1.2** is an interactive web portfolio showcasing my work as a software engineer. Built with modern web technologies, it goes beyond a traditional portfolio by featuring an **Interactive Linux Terminal**, an **AI Assistant**, **vulnerability tracking & market conditions**, and **Indonesian & English language support**.
+**Portfolio Version 1.2** is an interactive web portfolio showcasing my work as a software engineer. Built with modern web technologies, it goes beyond a traditional portfolio by featuring an **Interactive Linux Terminal**, an **AI Assistant**, **vulnerability tracking & market conditions**, a **Social Bio & Link Hub**, and **Indonesian & English language support**.
 
 **Live Website:** [Albert Devada](https://albertdevada.me)
 
@@ -28,11 +28,12 @@
     - **CVE & CISA KEV**: Actively exploited vulnerabilities and latest vulnerability issues.
     - **Breach Checker**: Checking for potential data leaks.
     - **Exchange Rate & Market Watch**: Monitor current exchange rates and market conditions.
+- 🔗 **Social Bio & Link Hub (`bio.*` Subdomain)**: Dedicated link-in-bio page with automated multi-platform follower aggregation (Instagram, TikTok, and YouTube)
 - 🌐 **Multi-Language**: Supports Indonesian and English.
 - 🌙 **Theme Switcher**: Dark Mode and Light Mode.
 - 🎵 **Music Player**: Interactive music player widget.
 - 📱 **Fully Responsive**: Optimized for desktop and mobile devices.
-- 🛡️ **Security**: Form and API protection with Cloudflare Turnstile.
+- 🛡️ **Security**: Form and API protection with Cloudflare Turnstile and encrypted cross-subdomain sessions.
 
 ## ⚙️ Technology Stack
 
@@ -66,6 +67,7 @@ Modern technologies and development tools powering the features, interface, and 
 - **[Google Gemini AI](https://ai.google.dev/)** – LLM-powered interactive conversational AI assistant.
 - **[Supabase](https://supabase.com/)** – Cloud backend and database platform.
 - **[Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/)** – Bot protection and form security.
+- **[RapidAPI](https://rapidapi.com/)** – Real-time social media metrics aggregation (Instagram, TikTok, and YouTube follower counts).
 - **[UA Parser JS](https://faisalman.github.io/ua-parser-js/)** – User agent and browser telemetry detection.
 - **[Vercel Analytics & Speed Insights](https://vercel.com/analytics)** – Web traffic analytics and Core Web Vitals monitoring.
 - **[NIST NVD & CISA KEV](https://nvd.nist.gov/)** – Real-time CVE vulnerability and exploit feeds.
@@ -89,8 +91,9 @@ personal-portfolio/
 ├── public/                 # Static assets, icons, manifest, and avatars
 ├── src/
 │   ├── app/                # Next.js App Router
+│   │   ├── (bio)/          # Bio subdomain route group (Profile Bio & Links)
 │   │   ├── (public)/       # Route groups (Home, Certificate, Experience, Tech Blog, AI Assistant & Playground)
-│   │   ├── api/            # Open-source API Route handlers (CVE Data, Search Vulnerability, Market & Exchange)
+│   │   ├── api/            # Open-source API Route handlers (CVE Data, Search Vulnerability, Market, Exchange & Followers Count)
 │   │   ├── globals.css     # Global styles & Tailwind configuration
 │   │   ├── layout.tsx      # Root Layout with Font & Analytics
 │   │   └── not-found.tsx   # Custom 404 handler
@@ -113,7 +116,7 @@ personal-portfolio/
 │   ├── handlers/           # Feature-specific event & AI assistant handlers
 │   ├── language/           # Multi-language provider & translation system
 │   ├── lib/                # Library test suites
-│   ├── proxy.ts            # Subdomain API proxy & rate limiting middleware
+│   ├── proxy.ts            # Multi-subdomain routing (bio.*, api.*), cross-subdomain session & rate limiting middleware
 │   ├── supabase/           # Supabase client, server, and auth helpers
 │   ├── theme/              # Theme provider (Dark/Light mode & typography)
 │   ├── tools/              # Specialized tools test suites
@@ -161,10 +164,14 @@ Create a `.env` file in the root directory:
 # APPLICATION CONFIGURATION
 NEXT_PUBLIC_APP_NAME="your-secret-app-key-here"
 NEXT_PUBLIC_WEB_URL="https://your_app_domain.com"
+NEXT_PUBLIC_BIO_URL="https://bio.your_domain.com"
 NEXT_PUBLIC_API_URL="https://your_subdomain.com"
 
 # GEMINI AI CONFIGURATION
 GEMINI_API_KEY="your_gemini_key"
+
+# RAPIDAPI CONFIGURATION
+RAPIDAPI_KEY="your_rapidapi_key"
 
 # SUPABASE DATABASE CONFIGURATION
 NEXT_PUBLIC_SUPABASE_URL="your_supabase_url"
@@ -179,7 +186,7 @@ TURNSTILE_SECRET_KEY="your_turnstile_secret_key"
 > Refer to [`.env.example`](./.env.example) for all variables.
 >
 > - **Built-in APIs:** All core feeds are open-sourced directly inside [`src/app/api/`](./src/app/api/).
-> - **Required Setup:** Only credentials (Supabase, Turnstile, Gemini) and `GEOLOCATION_API_URL` need configuration in `.env`.
+> - **Required Setup:** Only credentials (Supabase, Turnstile, Gemini, RapidAPI) and `GEOLOCATION_API_URL` need configuration in `.env`.
 
 Add or remove environment variables according to the services enabled in your local configuration.
 
@@ -188,7 +195,7 @@ Add or remove environment variables according to the services enabled in your lo
 1. **Clone the repository**
 
     ```bash
-    git clone https://github.com/albert-devada/personal-portfolio.git
+    git clone [https://github.com/albert-devada/personal-portfolio.git](https://github.com/albert-devada/personal-portfolio.git)
     cd personal-portfolio
     ```
 
@@ -260,11 +267,11 @@ The project also includes Docker Compose configuration for containerized develop
 
 ### Test Coverage & CI/CD Pipeline
 
-- ✅ **Unit & Component Testing ([Jest](./jest.config.mjs))**: 4 test suites, 17 tests passed (100% PASS)
+- ✅ **Unit & Component Testing ([Jest](./jest.config.mjs))**: 5 test suites, 22 tests passed (100% PASS)
 - ✅ **Code Quality & Linting ([ESLint](./eslint.config.mjs))**: Zero errors, zero warnings
-- ✅ **Production Build ([Next.js Turbopack](./next.config.ts))**: 20 routes + Proxy middleware compiled successfully
+- ✅ **Production Build ([Next.js Turbopack](./next.config.ts))**: 22 routes + Proxy middleware compiled successfully
 - ✅ **Cross-Browser E2E ([Playwright](./playwright.config.ts))**: Automated in CI via GitHub Actions ([`playwright.yml`](./.github/workflows/playwright.yml))
-- ✅ **Verified Features**: Terminal simulator, theme switching, multi-language context, security tools, and layout rendering
+- ✅ **Verified Features**: Terminal simulator, theme switching, multi-language context, security tools, social follower aggregation, and layout rendering
 
 For detailed testing documentation, see [**tests**/README.md](./__tests__/README.md).
 

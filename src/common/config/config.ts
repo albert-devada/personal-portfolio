@@ -4,6 +4,7 @@ const isDev = process.env.NODE_ENV === "development";
 const appName = process.env.NEXT_PUBLIC_APP_NAME || "Portfolio";
 const appKeys = process.env.APP_KEYS || "";
 const rawWebUrl = process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3000";
+const rawBioUrl = process.env.NEXT_PUBLIC_BIO_URL || "http://bio.localhost:3000";
 const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "http://api.localhost:3000";
 
 const rawSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -13,6 +14,7 @@ const rawTurnstileSecretKey = process.env.TURNSTILE_SECRET_KEY || "";
 
 const rawDevFallbackIp = process.env.DEV_FALLBACK_IP || "8.8.8.8";
 const rawGeolocationApiUrl = process.env.GEOLOCATION_API_URL || "https://YOUR_API_URL";
+const rawRapidapiKey = process.env.RAPIDAPI_KEY || "";
 
 /**
 * URL Normalization:
@@ -58,12 +60,14 @@ export const Config = {
     AppName: appName,
     AppKeys: appKeys,
     WebUrl: formatDomainUrl(rawWebUrl),
+    BioUrl: formatDomainUrl(rawBioUrl),
     ApiUrl: formatDomainUrl(rawApiUrl),
     BaseDomain: getCleanDomain(rawWebUrl),
     Geolocation: {
         ApiUrl: rawGeolocationApiUrl,
         FallbackIp: rawDevFallbackIp,
     },
+    RapidapiKey: rawRapidapiKey,
     resolveIpAddress,
     Supabase: {
         Url: rawSupabaseUrl,

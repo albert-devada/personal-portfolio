@@ -5,6 +5,7 @@ import { getApiUrl } from "@/function";
 export const dynamic = "force-dynamic";
 
 const apiEndpoints = (baseUrl: string) => [
+    { name: "Total Followers", path: `${baseUrl}/followers`, method: "GET" },
     { name: "System Health", path: `${baseUrl}/health`, method: "GET" },
     { name: "Vulnerability Data", path: `${baseUrl}/vulndata`, method: "GET" },
     { name: "Vulnerability Search", path: `${baseUrl}/search?vulndata={cve_id}`, method: "POST" },

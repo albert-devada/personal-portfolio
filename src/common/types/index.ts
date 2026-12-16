@@ -1,6 +1,7 @@
 export * from "./global";
 export * from "./navigation";
 export * from "./geolocation";
+export * from "./followers";
 export * from "./resume";
 export * from "./terminal";
 export * from "./assistant";

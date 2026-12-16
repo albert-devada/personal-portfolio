@@ -1,6 +1,15 @@
 import { Config } from "@/common/config";
 
-export function GET() {
+export const dynamic = "force-dynamic";
+
+export function GET(request: Request) {
+    const rawHost = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
+    const host = rawHost.split(",")[0].trim().toLowerCase();
+    const bioHost = new URL(Config.BioUrl).host.toLowerCase();
+    const isBio = host === bioHost;
+    const sitemapUrl = isBio ? `${Config.BioUrl}/sitemap.xml` : `${Config.WebUrl}/sitemap.xml`;
+    const allowedPaths = isBio ? `Allow: /` : `Allow: /\nAllow: /project\nAllow: /certificate\nAllow: /blog\nAllow: /playground\nAllow: /chat\nAllow: /assets/`;
+    const allowedAiPaths = isBio ? `Allow: /` : `Allow: /\nAllow: /project\nAllow: /certificate\nAllow: /blog\nAllow: /playground\nAllow: /chat`;
     const content = `# Hey there, curious crawler!
 # Welcome to Albert Devada — Cybersecurity & Backend Enthusiast Portfolio.
 #
@@ -11,6 +20,7 @@ export function GET() {
 # - Knowledge Base: Security Writeups, Tech Insights & Development Blog
 # - Free Public Tools: ${Config.WebUrl}/playground
 #
+# Bio & Links Hub: ${Config.BioUrl}
 # Live Portfolio: ${Config.WebUrl}
 # GitHub: https://github.com/albert-devada
 # LinkedIn: https://www.linkedin.com/in/albertdevada
@@ -53,13 +63,7 @@ export function GET() {
 # PUBLIC — Explicitly Allowed for Indexing & Exploration
 # ---------------------------------------------------------------------------
 User-agent: *
-Allow: /
-Allow: /project
-Allow: /certificate
-Allow: /blog
-Allow: /playground
-Allow: /chat
-Allow: /assets/
+${allowedPaths}
 
 Disallow: /*?*clid=
 Disallow: /*?*_ga=
@@ -135,12 +139,7 @@ User-agent: Twitterbot
 User-agent: YouBot
 User-agent: ZhipuBot
 
-Allow: /
-Allow: /project
-Allow: /certificate
-Allow: /blog
-Allow: /playground
-Allow: /chat
+${allowedAiPaths}
 
 # ---------------------------------------------------------------------------
 # AI TRAINING SCRAPERS — Aggressive Scraping (Blocked)
@@ -169,7 +168,7 @@ Crawl-delay: 10
 # ---------------------------------------------------------------------------
 # SITEMAP LOCATION
 # ---------------------------------------------------------------------------
-Sitemap: ${Config.WebUrl}/sitemap.xml
+Sitemap: ${sitemapUrl}
 `;
 
     return new Response(content, {

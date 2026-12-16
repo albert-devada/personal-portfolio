@@ -13,22 +13,24 @@ export const AuthorData: Author = {
         id: "Saya adalah seorang penggemar teknologi dengan rasa ingin tahu yang tinggi terhadap dunia digital. Saya senang mempelajari dan bereksperimen untuk memahami cara kerja teknologi secara menyeluruh. Bagi saya, setiap kesalahan merupakan bagian penting dari proses pembelajaran.",
     },
     location: "Bekasi, Indonesia",
-    activity: "Independent Developer & Bug Bounty Hunter",
+    activity: "Freelance Software Developer & Bug Bounty Hunter",
     status_work: false,
     url: process.env.NEXT_PUBLIC_WEB_URL || "https://albertdevada.me",
     instagram: "https://instagram.com/albert_devada",
-    linkedin: "https://www.linkedin.com/in/albertdevada",
+    tiktok: "https://tiktok.com/@albert_devada",
+    youtube: "https://www.youtube.com/@albert_devada",
     github: "https://github.com/albert-devada",
-    hackerone: "https://hackerone.com/albertdevada",
+    linkedin: "https://www.linkedin.com/in/albertdevada",
 };
 
 export const API_CONFIG = {
     version: AuthorData.version,
     author: {
         name: AuthorData.nickname,
-        github: AuthorData.github,
         instagram: AuthorData.instagram,
+        tiktok: AuthorData.tiktok,
+        youtube: AuthorData.youtube,
+        github: AuthorData.github,
         linkedin: AuthorData.linkedin,
-        hackerone: AuthorData.hackerone,
     },
 };

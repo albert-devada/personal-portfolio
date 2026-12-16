@@ -1,4 +1,5 @@
 export * from "./profileAvatars";
+export * from "./followersFormat";
 export * from "./sshTerminal";
 export * from "./imagesLogo";
 export * from "./buttonLinks";
