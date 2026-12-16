@@ -151,6 +151,10 @@ User-agent: omgilibot
 User-agent: Diffbot
 User-agent: MJ12bot
 User-agent: DotBot
+User-agent: Novellum AI Crawl
+User-agent: ProRataInc
+User-agent: Timpibot
+User-agent: PetalBot
 Disallow: /
 
 # ---------------------------------------------------------------------------
